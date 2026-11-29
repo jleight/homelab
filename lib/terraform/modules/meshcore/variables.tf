@@ -38,9 +38,10 @@ variable "archive" {
       # the name; any other channel names a 1Password item whose password is
       # its hex key, so private keys stay out of this (public) repository.
       archive = optional(object({
-        description       = optional(string)
-        time_zone         = optional(string, "UTC")
-        region_time_zones = optional(map(string), {})
+        description          = optional(string)
+        time_zone            = optional(string, "UTC")
+        region_time_zones    = optional(map(string), {})
+        publish_channel_keys = optional(bool, true)
         channels = optional(list(object({
           name = string
           item = optional(string)

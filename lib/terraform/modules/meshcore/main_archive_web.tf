@@ -9,9 +9,10 @@ locals {
   # the server publishes only each key's one-byte hash.
   archive_web_config = yamlencode({
     for k, v in {
-      description     = var.archive.web.archive.description
-      timeZone        = var.archive.web.archive.time_zone
-      regionTimeZones = var.archive.web.archive.region_time_zones
+      description        = var.archive.web.archive.description
+      timeZone           = var.archive.web.archive.time_zone
+      regionTimeZones    = var.archive.web.archive.region_time_zones
+      publishChannelKeys = var.archive.web.archive.publish_channel_keys
       channels = [
         for c in var.archive.web.archive.channels : merge(
           { name = c.name },
