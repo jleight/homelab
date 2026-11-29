@@ -28,7 +28,7 @@ spec:
         app.kubernetes.io/component: web
         app.kubernetes.io/part-of: meshcore
       annotations:
-        # The users file is read once at startup.
+        # The users and archive files are read once at startup.
         checksum/users: ${web_checksum}
     spec:
       enableServiceLinks: false
@@ -49,6 +49,7 @@ spec:
             - serve
             - -dir=/data/v1
             - -users=/etc/meshcore-archive/users.json
+            - -config=/etc/meshcore-archive/archive.yaml
             - -public-url=https://${domain}
             - -addr=:8080
           securityContext:

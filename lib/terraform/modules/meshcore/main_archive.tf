@@ -47,6 +47,6 @@ resource "kubernetes_config_map_v1" "archive_subst" {
     domain              = local.archive_web_domain
     gateway_parent_refs = jsonencode(var.archive.web.gateway_refs)
     web_secret          = kubernetes_secret_v1.archive_web.metadata[0].name
-    web_checksum        = "sha256:${sha256(local.archive_web_users)}"
+    web_checksum        = "sha256:${sha256(join("\n", [local.archive_web_users, local.archive_web_config]))}"
   }
 }

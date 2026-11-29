@@ -32,12 +32,34 @@ variable "archive" {
       # One login per person or agent. Each gets a generated password in a
       # 1Password Login item titled "MeshCore Archive - <user>".
       users = set(string)
+
+      # Describes the mesh for the views and docs the server publishes. Public
+      # is always included. Hashtag channels ("#name") derive their key from
+      # the name; any other channel names a 1Password item whose password is
+      # its hex key, so private keys stay out of this (public) repository.
+      archive = optional(object({
+        description       = optional(string)
+        time_zone         = optional(string, "UTC")
+        region_time_zones = optional(map(string), {})
+        channels = optional(list(object({
+          name = string
+          item = optional(string)
+        })), [])
+      }), {})
     })
   })
 
   validation {
     condition     = length(var.archive.brokers) > 0
     error_message = "At least one broker is required."
+  }
+
+  validation {
+    condition = alltrue([
+      for c in var.archive.web.archive.channels :
+      startswith(c.name, "#") || c.item != null
+    ])
+    error_message = "A channel that isn't a hashtag channel needs an item holding its key."
   }
 
   validation {

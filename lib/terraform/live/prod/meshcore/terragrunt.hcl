@@ -31,6 +31,55 @@ inputs = {
       gateway_domain = dependency.k8s_ingress.outputs.load_balancer_domain
 
       users = ["xerofait", "airin"]
+
+      archive = {
+        description = "the Western New York area"
+        time_zone   = "America/New_York"
+
+        region_time_zones = {
+          YYZ = "America/Toronto"
+        }
+
+        # Public is always included. Keyed channels read their key from the
+        # named 1Password item's password, so it stays out of this repository.
+        channels = [
+          { name = "Meshcore716", item = "MeshCore Channel - Meshcore716" },
+          { name = "#420" },
+          { name = "#bot" },
+          { name = "#bots" },
+          { name = "#chat" },
+          { name = "#coffee" },
+          { name = "#east" },
+          { name = "#emergency" },
+          { name = "#food" },
+          { name = "#fun" },
+          { name = "#ham" },
+          { name = "#hamradio" },
+          { name = "#help" },
+          { name = "#jokes" },
+          { name = "#linux" },
+          { name = "#meshcore" },
+          { name = "#music" },
+          { name = "#na" },
+          { name = "#northeast" },
+          { name = "#ny" },
+          { name = "#onny" },
+          { name = "#politics" },
+          { name = "#prepper" },
+          { name = "#public" },
+          { name = "#skywarn" },
+          { name = "#sports" },
+          { name = "#tech" },
+          { name = "#test" },
+          { name = "#testing" },
+          { name = "#toronto" },
+          { name = "#us" },
+          { name = "#wardriving" },
+          { name = "#weather" },
+          { name = "#wny" },
+          { name = "#wx" }
+        ]
+      }
     }
   }
 }

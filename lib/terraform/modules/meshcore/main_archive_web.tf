@@ -4,6 +4,22 @@ locals {
   archive_web_users = jsonencode({
     for u in var.archive.web.users : u => random_password.archive_web[u].result
   })
+
+  # The server's archive.yaml. Keyed channels get their key from 1Password;
+  # the server publishes only each key's one-byte hash.
+  archive_web_config = yamlencode({
+    for k, v in {
+      description     = var.archive.web.archive.description
+      timeZone        = var.archive.web.archive.time_zone
+      regionTimeZones = var.archive.web.archive.region_time_zones
+      channels = [
+        for c in var.archive.web.archive.channels : merge(
+          { name = c.name },
+          c.item != null ? { key = data.onepassword_item.channel[c.name].password } : {}
+        )
+      ]
+    } : k => v if v != null
+  })
 }
 
 resource "random_password" "archive_web" {
@@ -26,7 +42,8 @@ resource "onepassword_item" "archive_web" {
   password = random_password.archive_web[each.key].result
 }
 
-# The server's basic-auth users, as a JSON object of username to password.
+# The server's basic-auth users (a JSON object of username to password) and its
+# archive description, which holds channel keys.
 resource "kubernetes_secret_v1" "archive_web" {
   metadata {
     namespace = module.namespace.name
@@ -34,6 +51,7 @@ resource "kubernetes_secret_v1" "archive_web" {
   }
 
   data = {
-    "users.json" = local.archive_web_users
+    "users.json"   = local.archive_web_users
+    "archive.yaml" = local.archive_web_config
   }
 }
