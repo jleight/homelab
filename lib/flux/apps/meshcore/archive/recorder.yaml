@@ -58,7 +58,7 @@ spec:
       containers:
         - name: recorder
           # Image automation replaces this once the first build is pushed.
-          image: registry.leightha.us/meshcore/archive:main-954ef67-1795993270@sha256:8e52e10e9c3f4cbdd87c744e927879349d64b18ce8ee2c43ebafe18c412d198e # {"$imagepolicy": "meshcore:archive"}
+          image: registry.leightha.us/meshcore/archive:main-d11c519-1795996590@sha256:5c4d5550c62a4f384ff22610b0c466b8d9687d455a6805734a131a670881f1d1 # {"$imagepolicy": "meshcore:archive"}
           imagePullPolicy: IfNotPresent
           args:
             - record
