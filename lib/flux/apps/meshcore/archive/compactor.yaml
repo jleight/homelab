@@ -44,7 +44,7 @@ spec:
           containers:
             - name: compactor
               # Image automation replaces this once the first build is pushed.
-              image: registry.leightha.us/meshcore/archive:main-caddfb1-1795991502@sha256:94bcff8071e7bc5a0457f7a00d2c4646b724399963385a8072d68bfae8d1bfe5 # {"$imagepolicy": "meshcore:archive"}
+              image: registry.leightha.us/meshcore/archive:main-954ef67-1795993270@sha256:8e52e10e9c3f4cbdd87c744e927879349d64b18ce8ee2c43ebafe18c412d198e # {"$imagepolicy": "meshcore:archive"}
               imagePullPolicy: IfNotPresent
               args:
                 - compact
