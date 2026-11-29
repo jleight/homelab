@@ -9,6 +9,9 @@ terraform {
     kubernetes = {
       source = "hashicorp/kubernetes"
     }
+    onepassword = {
+      source = "1Password/onepassword"
+    }
     random = {
       source = "hashicorp/random"
     }
@@ -27,4 +30,8 @@ provider "kubectl" {
 
 provider "kubernetes" {
   config_path = local.kubeconfig_file
+}
+
+provider "onepassword" {
+  account = "my.1password.com"
 }

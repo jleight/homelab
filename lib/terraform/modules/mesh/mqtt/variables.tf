@@ -3,6 +3,12 @@ variable "env_directory" {
   type        = string
 }
 
+variable "vault" {
+  description = "The name of the 1Password vault."
+  type        = string
+  default     = "Terraform"
+}
+
 variable "namespace" {
   description = "Namespace for the broker. Provided by the namespace module."
   type        = string
@@ -25,9 +31,9 @@ variable "gateway_hostnames" {
 }
 
 variable "internal_users" {
-  description = "List of usernames that bypass the JWT path via username/password. One password is generated per name and surfaced via outputs."
+  description = "List of usernames that bypass the JWT path via username/password. One password is generated per name and surfaced via outputs and a 1Password Login item."
   type        = list(string)
-  default     = ["core_scope"]
+  default     = ["core_scope", "meshcore_archive"]
 }
 
 variable "external_users" {

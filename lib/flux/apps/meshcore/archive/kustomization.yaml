@@ -1,0 +1,10 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: meshcore
+resources:
+  - source.yaml
+  - build.yaml
+  - image.yaml
+  - pvc.yaml
+  - recorder.yaml
+  - compactor.yaml

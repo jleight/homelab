@@ -5,6 +5,7 @@ resources:
   - home
   - household
   - kube-system
+  - meshcore
   - monitoring
   - sdr
   - servarr

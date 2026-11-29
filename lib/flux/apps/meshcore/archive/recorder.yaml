@@ -1,0 +1,111 @@
+# Every replica records every message; the compactor removes the duplicates.
+# So one replica restarting, or losing its node, leaves no gap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: archive-recorder
+  labels:
+    app.kubernetes.io/name: archive-recorder
+    app.kubernetes.io/instance: archive-recorder
+    app.kubernetes.io/component: recorder
+    app.kubernetes.io/part-of: meshcore
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Start the replacement before stopping the old pod, so at least two
+      # are recording throughout a rollout.
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: archive-recorder
+      app.kubernetes.io/instance: archive-recorder
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: archive-recorder
+        app.kubernetes.io/instance: archive-recorder
+        app.kubernetes.io/component: recorder
+        app.kubernetes.io/part-of: meshcore
+      annotations:
+        # The config is read once at startup.
+        checksum/config: ${recorder_checksum}
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ${registry_secret}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: archive-recorder
+                    app.kubernetes.io/instance: archive-recorder
+      # Shutdown disconnects and closes the current segment, which takes a
+      # second or two even over SMB.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: recorder
+          # Image automation replaces this once the first build is pushed.
+          image: ${image}:pending # {"$imagepolicy": "meshcore:archive"}
+          imagePullPolicy: IfNotPresent
+          args:
+            - record
+            - -config=/etc/meshcore-archive/recorder.yaml
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: health
+              containerPort: 8080
+          # Liveness only. There is no Service, and a remote broker being
+          # down is no reason to restart.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 30
+          volumeMounts:
+            - name: archive
+              mountPath: /data
+            - name: config
+              mountPath: /etc/meshcore-archive
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: archive
+          persistentVolumeClaim:
+            claimName: archive
+        - name: config
+          secret:
+            secretName: ${recorder_secret}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: archive-recorder
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: archive-recorder
+      app.kubernetes.io/instance: archive-recorder

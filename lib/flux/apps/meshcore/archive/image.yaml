@@ -1,0 +1,27 @@
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: archive
+spec:
+  image: ${image}
+  secretRef:
+    name: ${registry_secret}
+  interval: 5m
+---
+# Build tags are main-<short SHA>-<Unix time>, so the newest build wins,
+# whether it is a new commit or a weekly rebuild of the same one.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: archive
+spec:
+  imageRepositoryRef:
+    name: archive
+  filterTags:
+    pattern: '^main-[a-f0-9]+-(?P<ts>\d+)$'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+  digestReflectionPolicy: Always
+  interval: 5m

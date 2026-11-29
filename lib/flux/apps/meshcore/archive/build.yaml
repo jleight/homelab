@@ -1,0 +1,27 @@
+apiVersion: build.fluxcd.leightweight.io/v1alpha1
+kind: ImageBuild
+metadata:
+  name: archive
+spec:
+  sourceRef:
+    kind: GitRepository
+    name: archive
+  dockerfile:
+    path: Dockerfile
+  push:
+    image: ${image}
+    secretRef:
+      name: ${registry_secret}
+  cache:
+    enabled: true
+  # Picks up base image patches and the latest DuckDB release, which the
+  # Dockerfile downloads unpinned.
+  rebuildInterval: 168h
+  # Only failed builds are worth keeping around to read.
+  successfulBuildsHistoryLimit: 0
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      memory: 2Gi

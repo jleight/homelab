@@ -1,0 +1,16 @@
+# Raw segments under raw/, the Parquet archive under v1/. SMB, so every
+# recorder replica and the compactor can mount it at once.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: archive
+  annotations:
+    # The whole archive. Never let a bad commit prune it.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ${storage_class}
+  resources:
+    requests:
+      storage: 100Gi
