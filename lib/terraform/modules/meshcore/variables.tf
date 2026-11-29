@@ -18,10 +18,30 @@ variable "archive" {
       item   = string
       topics = optional(list(string), ["meshcore/#"])
     }))
+
+    # The public query page and Parquet files, behind basic auth.
+    web = object({
+      gateway_refs = list(object({
+        namespace   = string
+        name        = string
+        sectionName = string
+      }))
+      gateway_domain = string
+      subdomain      = optional(string, "meshcore-archive")
+
+      # One login per person or agent. Each gets a generated password in a
+      # 1Password Login item titled "MeshCore Archive - <user>".
+      users = set(string)
+    })
   })
 
   validation {
     condition     = length(var.archive.brokers) > 0
     error_message = "At least one broker is required."
+  }
+
+  validation {
+    condition     = length(var.archive.web.users) > 0
+    error_message = "At least one web user is required."
   }
 }

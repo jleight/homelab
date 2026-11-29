@@ -1,0 +1,128 @@
+# The query page, the Parquet files and llms.txt, behind basic auth. Read-only
+# over the same volume the recorders and compactor write.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: archive-web
+  labels:
+    app.kubernetes.io/name: archive-web
+    app.kubernetes.io/instance: archive-web
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: meshcore
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: archive-web
+      app.kubernetes.io/instance: archive-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: archive-web
+        app.kubernetes.io/instance: archive-web
+        app.kubernetes.io/component: web
+        app.kubernetes.io/part-of: meshcore
+      annotations:
+        # The users file is read once at startup.
+        checksum/users: ${web_checksum}
+    spec:
+      enableServiceLinks: false
+      imagePullSecrets:
+        - name: ${registry_secret}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          # Image automation replaces this with the current build.
+          image: ${image}:pending # {"$imagepolicy": "meshcore:archive"}
+          imagePullPolicy: IfNotPresent
+          args:
+            - serve
+            - -dir=/data/v1
+            - -users=/etc/meshcore-archive/users.json
+            - -public-url=https://${domain}
+            - -addr=:8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          volumeMounts:
+            - name: archive
+              mountPath: /data
+              readOnly: true
+            - name: users
+              mountPath: /etc/meshcore-archive
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: archive
+          persistentVolumeClaim:
+            claimName: archive
+            readOnly: true
+        - name: users
+          secret:
+            secretName: ${web_secret}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: archive-web
+  labels:
+    app.kubernetes.io/name: archive-web
+    app.kubernetes.io/instance: archive-web
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: meshcore
+spec:
+  selector:
+    app.kubernetes.io/name: archive-web
+    app.kubernetes.io/instance: archive-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: archive-web
+spec:
+  parentRefs: ${gateway_parent_refs}
+  hostnames:
+    - ${domain}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: archive-web
+          port: 80
