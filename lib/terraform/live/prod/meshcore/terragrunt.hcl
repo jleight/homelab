@@ -66,6 +66,7 @@ inputs = {
           { name = "#onny" },
           { name = "#politics" },
           { name = "#prepper" },
+          { name = "#pub1" },
           { name = "#public" },
           { name = "#skywarn" },
           { name = "#sports" },
