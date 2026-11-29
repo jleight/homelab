@@ -31,7 +31,7 @@ spec:
         # database credentials -- and copied over the volume's copy on every
         # start.
         - name: radarr-config
-          image: ghcr.io/linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7 # {"$imagepolicy": "servarr:radarr"}
+          image: ghcr.io/linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b # {"$imagepolicy": "servarr:radarr"}
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -46,7 +46,7 @@ spec:
               mountPath: /data
       containers:
         - name: radarr
-          image: ghcr.io/linuxserver/radarr:7.0.3@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7 # {"$imagepolicy": "servarr:radarr"}
+          image: ghcr.io/linuxserver/radarr:7.0.3@sha256:77dff080a4596fc5d13ed3af0753aa34747d7b600b8d7b831b6f5bb9e1cbeb9b # {"$imagepolicy": "servarr:radarr"}
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
