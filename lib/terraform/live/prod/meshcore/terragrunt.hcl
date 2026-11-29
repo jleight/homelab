@@ -24,6 +24,9 @@ inputs = {
       wnymeshcore = {
         item = "VerneMQ - meshcore_archive"
       }
+      canada = {
+        item = "MQTT Canada"
+      }
     }
 
     web = {
