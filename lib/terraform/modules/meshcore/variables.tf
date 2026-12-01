@@ -43,6 +43,7 @@ variable "archive" {
         region_time_zones    = optional(map(string), {})
         publish_channel_keys = optional(bool, true)
         default_regions      = optional(set(string), [])
+        region_names         = optional(map(string), {})
         channels = optional(list(object({
           name = string
           item = optional(string)

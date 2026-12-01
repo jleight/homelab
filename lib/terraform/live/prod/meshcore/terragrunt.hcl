@@ -46,6 +46,13 @@ inputs = {
         # Default regions to display in the UI.
         default_regions = ["BUF", "ROC", "SYR"]
 
+        # Names for codes that aren't airports, or better-known names for
+        # ones that are.
+        region_names = {
+          test = "Test Region"
+          YKF  = "Kitchener-Waterloo"
+        }
+
         # Public is always included. Keyed channels read their key from the
         # named 1Password item's password, so it stays out of this repository.
         channels = [
