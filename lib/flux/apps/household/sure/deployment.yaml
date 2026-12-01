@@ -39,7 +39,7 @@ spec:
         # the worker would start against an unmigrated database on an
         # upgrade. The web container's own db:prepare is then a no-op.
         - name: migrate
-          image: ghcr.io/we-promise/sure:0.7.6@sha256:61cd4c1fa9917200f8db4434b45d968235f375c52cdbdc81bf4a4df555a2f090 # {"$imagepolicy": "household:sure"}
+          image: ghcr.io/we-promise/sure:0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913 # {"$imagepolicy": "household:sure"}
           imagePullPolicy: IfNotPresent
           args:
             - ./bin/rails
@@ -62,7 +62,7 @@ spec:
               memory: 1Gi
       containers:
         - name: web
-          image: ghcr.io/we-promise/sure:0.7.6@sha256:61cd4c1fa9917200f8db4434b45d968235f375c52cdbdc81bf4a4df555a2f090 # {"$imagepolicy": "household:sure"}
+          image: ghcr.io/we-promise/sure:0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913 # {"$imagepolicy": "household:sure"}
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -107,7 +107,7 @@ spec:
               port: http
             periodSeconds: 30
         - name: worker
-          image: ghcr.io/we-promise/sure:0.7.6@sha256:61cd4c1fa9917200f8db4434b45d968235f375c52cdbdc81bf4a4df555a2f090 # {"$imagepolicy": "household:sure"}
+          image: ghcr.io/we-promise/sure:0.7.7@sha256:028986bfc868cd3d3ba58a82b85aa741700ecf7d3a1da29e2592f3278c533913 # {"$imagepolicy": "household:sure"}
           imagePullPolicy: IfNotPresent
           args:
             - bundle
