@@ -6,5 +6,13 @@
 # HA only honors HASS_RECORDER_DB_URL if configuration.yaml references it — a
 # default or restored-from-HAOS config does not, and would silently fall back
 # to SQLite.
+#
+# homeassistant.internal_url is the private-gateway hostname, substituted by
+# Flux from the home-assistant-subst ConfigMap. The restored-from-HAOS
+# config pointed it at the retired ha01 box, which made the companion apps
+# stall on home Wi-Fi.
+homeassistant:
+  internal_url: https://${domain}
+
 recorder:
   db_url: !env_var HASS_RECORDER_DB_URL
