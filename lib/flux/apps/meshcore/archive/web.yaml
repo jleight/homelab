@@ -43,7 +43,7 @@ spec:
       containers:
         - name: web
           # Image automation replaces this with the current build.
-          image: registry.leightha.us/meshcore/archive:main-d11c519-1795996590@sha256:5c4d5550c62a4f384ff22610b0c466b8d9687d455a6805734a131a670881f1d1 # {"$imagepolicy": "meshcore:archive"}
+          image: registry.leightha.us/meshcore/archive:main-5b05934-1796143910@sha256:ec538c5e59a60a78fd13033925de0ccc3a28919343502a1be152aa6f39b8b763 # {"$imagepolicy": "meshcore:archive"}
           imagePullPolicy: IfNotPresent
           args:
             - serve
