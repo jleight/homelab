@@ -52,6 +52,10 @@ spec:
             - -config=/etc/meshcore-archive/archive.yaml
             - -public-url=https://${domain}
             - -addr=:8080
+            # Runs the page's queries in a DuckDB process in this pod, over
+            # Quack. DuckDB only gets read access to /data/v1 and no network.
+            - -quack
+            - -quack-memory-limit=1GB
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -78,12 +82,17 @@ spec:
             - name: users
               mountPath: /etc/meshcore-archive
               readOnly: true
+            # $HOME for DuckDB, so it has somewhere to write if it needs to.
+            - name: tmp
+              mountPath: /tmp
+          # The limit leaves the Go server and DuckDB's own overhead room
+          # above DuckDB's 1GB memory_limit.
           resources:
             requests:
-              cpu: 10m
-              memory: 32Mi
+              cpu: 100m
+              memory: 256Mi
             limits:
-              memory: 128Mi
+              memory: 1536Mi
       volumes:
         - name: archive
           persistentVolumeClaim:
@@ -92,6 +101,9 @@ spec:
         - name: users
           secret:
             secretName: ${web_secret}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
 ---
 apiVersion: v1
 kind: Service

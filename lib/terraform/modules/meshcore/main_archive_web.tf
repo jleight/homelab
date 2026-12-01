@@ -13,6 +13,7 @@ locals {
       timeZone           = var.archive.web.archive.time_zone
       regionTimeZones    = var.archive.web.archive.region_time_zones
       publishChannelKeys = var.archive.web.archive.publish_channel_keys
+      defaultRegions     = var.archive.web.archive.default_regions
       channels = [
         for c in var.archive.web.archive.channels : merge(
           { name = c.name },

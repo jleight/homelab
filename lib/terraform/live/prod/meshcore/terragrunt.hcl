@@ -37,11 +37,14 @@ inputs = {
 
       archive = {
         description = "the Western New York area"
-        time_zone   = "America/New_York"
 
+        time_zone = "America/New_York"
         region_time_zones = {
           YYZ = "America/Toronto"
         }
+
+        # Default regions to display in the UI.
+        default_regions = ["BUF", "ROC", "SYR"]
 
         # Public is always included. Keyed channels read their key from the
         # named 1Password item's password, so it stays out of this repository.
