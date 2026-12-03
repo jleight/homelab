@@ -53,7 +53,7 @@ spec:
               readOnly: true
       containers:
         - name: openwebrx
-          image: docker.io/slechev/openwebrxplus-softmbe:1.2.132@sha256:5d3696e08cc3329771f80f075f61cd8609e4159c30fd5ddadb24b3f01eedbcf2 # {"$imagepolicy": "sdr:openwebrx"}
+          image: docker.io/slechev/openwebrxplus-softmbe:1.2.133@sha256:24a313140d26ba008dbe4cb696ae66b7ee2f08045484b4ba5ed7a8a680899e24 # {"$imagepolicy": "sdr:openwebrx"}
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
