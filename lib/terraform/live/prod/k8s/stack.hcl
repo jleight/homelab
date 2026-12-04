@@ -138,7 +138,7 @@ inputs = {
     registry = {
       renovate = "docker"
       image    = "docker.io/library/registry"
-      version  = "3.1.2"
+      version  = "3.1.3"
     }
 
     distribution = {
