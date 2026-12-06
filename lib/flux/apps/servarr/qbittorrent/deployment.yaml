@@ -46,7 +46,7 @@ spec:
               mountPath: /media
         # The web UI. It reaches qBittorrent over localhost.
         - name: flood
-          image: docker.io/jesec/flood:4.16.4@sha256:72bdc95ff160e1f6b8ad72c171eff53f0bab8aa651389ca710ffff170278390a # {"$imagepolicy": "servarr:flood"}
+          image: docker.io/jesec/flood:4.16.5@sha256:d3d87baa6e9a65a2ebfc980ebaa1aa5224b4739c6128e4284ac30003e72715d3 # {"$imagepolicy": "servarr:flood"}
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
