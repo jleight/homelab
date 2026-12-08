@@ -33,7 +33,7 @@ spec:
         # itself but never config.xml, so a root-owned copy would leave the
         # app, running as PUID:PGID, unable to open it.
         - name: chaptarr-config
-          image: docker.io/chaptarr/chaptarr:0.9.1000@sha256:bacb27cc04abe1900412df45ad5ad4e392368fe3e783012824b2ad768c72daa1 # {"$imagepolicy": "servarr:chaptarr"}
+          image: docker.io/chaptarr/chaptarr:0.9.1001@sha256:125405b7841eb6a316f9273b9ca6a15ee1b6367677d56920b0bc11a11eecbdbf # {"$imagepolicy": "servarr:chaptarr"}
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -48,7 +48,7 @@ spec:
               mountPath: /data
       containers:
         - name: chaptarr
-          image: docker.io/chaptarr/chaptarr:0.9.1000@sha256:bacb27cc04abe1900412df45ad5ad4e392368fe3e783012824b2ad768c72daa1 # {"$imagepolicy": "servarr:chaptarr"}
+          image: docker.io/chaptarr/chaptarr:0.9.1001@sha256:125405b7841eb6a316f9273b9ca6a15ee1b6367677d56920b0bc11a11eecbdbf # {"$imagepolicy": "servarr:chaptarr"}
           imagePullPolicy: IfNotPresent
           env:
             - name: PUID
