@@ -47,7 +47,7 @@ inputs = {
     renovate   = "helm"
     repository = "https://cloudnative-pg.github.io/charts"
     chart      = "cloudnative-pg"
-    version    = "0.29.2"
+    version    = "0.30.0"
   }
 
   smokeping = {
