@@ -4,7 +4,7 @@ inputs = {
   core_scope = {
     renovate = "docker"
     image    = "ghcr.io/kpa-clawbot/corescope"
-    version  = "v3.19.0"
+    version  = "v3.21.0"
 
     default_region = "BUF"
 
