@@ -137,9 +137,12 @@ resource "kubernetes_deployment_v1" "registry" {
             period_seconds = 10
           }
 
+          # / also fails while the storage health check does, and the SMB
+          # mount reconnects on its own once the NAS is back. Restarting
+          # can't help then, and backoff could outlast the outage, so
+          # liveness only checks the process is listening.
           liveness_probe {
-            http_get {
-              path = "/"
+            tcp_socket {
               port = "http"
             }
 
