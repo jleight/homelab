@@ -88,7 +88,7 @@ inputs = {
       renovate   = "helm"
       repository = "https://pkgs.tailscale.com/helmcharts"
       chart      = "tailscale-operator"
-      version    = "1.106.5"
+      version    = "1.106.6"
     }
 
     external_dns = {
