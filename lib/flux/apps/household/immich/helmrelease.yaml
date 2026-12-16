@@ -15,10 +15,14 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: immich
+  # The chart's values.schema.json $refs bjw-s's common schema by URL, and
+  # helm-controller (Flux 2.10+) refuses to resolve external schema refs.
   install:
+    disableSchemaValidation: true
     remediation:
       retries: 3
   upgrade:
+    disableSchemaValidation: true
     remediation:
       retries: 3
   values:
