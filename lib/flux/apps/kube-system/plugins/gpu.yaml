@@ -3,6 +3,10 @@ kind: GpuDevicePlugin
 metadata:
   name: gpudeviceplugin
 spec:
+  # The operator's webhook defaults this to an older plugin than the operator
+  # itself, and operator 0.37.3's DaemonSet doesn't mount /sys, which the
+  # 0.37.1 plugin needs to find the GPU. Keep it in step with the operator.
+  image: intel/intel-gpu-plugin:0.37.3
   sharedDevNum: 1
   logLevel: 4
   preferredAllocationPolicy: none
