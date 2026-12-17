@@ -49,7 +49,8 @@ locals {
     var.meshtender.hosts.root,
     var.meshtender.hosts.www,
     var.meshtender.hosts.auth,
-    var.meshtender.hosts.primary
+    var.meshtender.hosts.primary,
+    var.meshtender.hosts.api
   ]
 
   # WebAuthn ceremonies run on the auth and app hosts (comma-separated origins).

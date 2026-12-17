@@ -23,6 +23,7 @@ resource "kubernetes_config_map_v1" "app" {
     MESHTENDER_WWW_HOST      = var.meshtender.hosts.www
     MESHTENDER_AUTH_HOST     = var.meshtender.hosts.auth
     MESHTENDER_PRIMARY_HOST  = var.meshtender.hosts.primary
+    MESHTENDER_API_HOST      = var.meshtender.hosts.api
     MESHTENDER_FIRMWARE_HOST = var.meshtender.hosts.firmware
 
     # Transactional mail sent through Resend; the API key lives in the secret.

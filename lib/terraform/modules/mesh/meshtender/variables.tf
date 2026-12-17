@@ -69,6 +69,7 @@ variable "meshtender" {
       www      = string
       auth     = string
       primary  = string
+      api      = string
       firmware = string
     })
 

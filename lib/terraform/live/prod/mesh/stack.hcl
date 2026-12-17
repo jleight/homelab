@@ -85,6 +85,7 @@ inputs = {
       www      = "www.meshtender.com"
       auth     = "auth.meshtender.com"
       primary  = "app.meshtender.com"
+      api      = "api.meshtender.com"
       firmware = "firmware.meshtender.com"
     }
 
