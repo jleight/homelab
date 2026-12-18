@@ -18,7 +18,7 @@ spec:
     extract: '$version'
   policy:
     semver:
-      range: "^3.0.0"
+      range: "^4.0.0"
   digestReflectionPolicy: Always
   interval: 1h
 ---
@@ -44,6 +44,6 @@ spec:
     extract: '$version'
   policy:
     semver:
-      range: "^3.0.0"
+      range: "^4.0.0"
   digestReflectionPolicy: Always
   interval: 1h
