@@ -28,7 +28,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: qbittorrent
-          image: ghcr.io/linuxserver/qbittorrent:5.3.1-libtorrentv1@sha256:0771e3094af7574527de2812e6ca36daaf3bccfc985d8ecd6c069b7017945cbd # {"$imagepolicy": "servarr:qbittorrent"}
+          image: ghcr.io/linuxserver/qbittorrent:5.3.1-libtorrentv1@sha256:b54c5d2c10dab011a07391b28d630f9562c7220307f29ff4afe81107e93f3eec # {"$imagepolicy": "servarr:qbittorrent"}
           imagePullPolicy: IfNotPresent
           ports:
             - name: qbittorrent
