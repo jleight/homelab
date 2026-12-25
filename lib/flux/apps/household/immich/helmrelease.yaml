@@ -73,8 +73,8 @@ spec:
           containers:
             main:
               image:
-                tag: v3.4.3-openvino # {"$imagepolicy": "household:immich-machine-learning:tag"}
-                digest: sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e # {"$imagepolicy": "household:immich-machine-learning:digest"}
+                tag: v4.0.1-openvino # {"$imagepolicy": "household:immich-machine-learning:tag"}
+                digest: sha256:c2134c95f5c721825a799852f27be7399bbb3fe84744425dc24ee9c998017ff4 # {"$imagepolicy": "household:immich-machine-learning:digest"}
               resources:
                 limits:
                   gpu.intel.com/i915: 1
