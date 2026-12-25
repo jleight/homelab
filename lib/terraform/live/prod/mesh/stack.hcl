@@ -1,66 +1,6 @@
 inputs = {
   stack = "mesh"
 
-  core_scope = {
-    renovate = "docker"
-    image    = "ghcr.io/kpa-clawbot/corescope"
-    version  = "v3.22.0"
-
-    default_region = "BUF"
-
-    regions = {
-      "BUF" = "Buffalo"
-      "ROC" = "Rochester"
-      "YKF" = "Breslau"
-      "YLK" = "Barrie"
-      "YTR" = "Trenton"
-      "YYZ" = "Toronto"
-    }
-
-    hash_regions = [
-      "#east",
-      "#na",
-      "#northeast",
-      "#onny",
-      "#us",
-      "#us-ny",
-      "#us-ny-buf",
-      "#us-ny-wny",
-      "#wny"
-    ]
-
-    map_defaults = {
-      center = [43.01, -78.77]
-      zoom   = 10
-    }
-
-    channel_keys = {
-      "Public" = "8b3387e9c5cdea6ac9e5edbaa115cd72"
-    }
-
-    hash_channels = [
-      "#bbq",
-      "#east",
-      "#emergency",
-      "#na",
-      "#northeast",
-      "#ny",
-      "#onny",
-      "#test",
-      "#us",
-      "#wardriving",
-      "#weather",
-      "#wny",
-      "#xerobot"
-    ]
-
-    litestream = {
-      renovate = "docker"
-      image    = "litestream/litestream"
-      version  = "0.5.20"
-    }
-  }
-
   mqtt = {
     renovate   = "helm"
     repository = "https://vernemq.github.io/docker-vernemq"
