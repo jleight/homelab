@@ -72,7 +72,7 @@ inputs = {
       renovate   = "helm"
       repository = "https://charts.longhorn.io"
       chart      = "longhorn"
-      version    = "1.13.0"
+      version    = "1.13.1"
     }
 
     csi_smb = {
