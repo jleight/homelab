@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: meshcore
+resources:
+  - image.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+configMapGenerator:
+  - name: corescope-litestream
+    files:
+      - litestream.yml
+  - name: corescope-config
+    files:
+      - config.yaml

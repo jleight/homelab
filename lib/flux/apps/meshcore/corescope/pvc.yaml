@@ -1,0 +1,16 @@
+# The Litestream replica, on the NAS. The only durable copy of the database:
+# the working copy is an emptyDir restored from here on every start. Never let
+# a bad commit prune it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: corescope-backup
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ${backup_storage_class}
+  resources:
+    requests:
+      storage: 100Gi

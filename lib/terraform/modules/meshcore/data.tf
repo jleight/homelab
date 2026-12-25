@@ -1,3 +1,9 @@
+module "ipam" {
+  source = "../_registry/ipam"
+
+  environment = local.environment
+}
+
 data "onepassword_vault" "this" {
   name = var.vault
 }
@@ -7,6 +13,11 @@ data "onepassword_item" "broker" {
 
   vault = data.onepassword_vault.this.uuid
   title = each.value.item
+}
+
+data "onepassword_item" "corescope_mqtt" {
+  vault = data.onepassword_vault.this.uuid
+  title = var.corescope.mqtt.item
 }
 
 data "onepassword_item" "channel" {

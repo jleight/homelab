@@ -1,0 +1,15 @@
+# Streams the SQLite WAL to the NAS. The restore init container reads the same
+# path, so a fresh pod seeds itself from the latest replica.
+snapshot:
+  interval: 24h
+  retention: 168h
+levels:
+  - interval: 1h
+  - interval: 6h
+  - interval: 24h
+dbs:
+  - path: /app/data/meshcore.db
+    replicas:
+      - type: file
+        path: /backup/meshcore
+        sync-interval: 1s

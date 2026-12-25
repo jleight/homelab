@@ -70,3 +70,25 @@ variable "archive" {
     error_message = "At least one web user is required."
   }
 }
+
+variable "corescope" {
+  description = "Settings for CoreScope, the public MeshCore map, which reads observer traffic from the mesh stack's broker. Everything that isn't secret or computed is in the committed config.yaml."
+  type = object({
+    # Holds the Litestream replica. SMB, so it sits on the NAS and survives
+    # the pod; the SQLite working copy itself is on an emptyDir.
+    backup_storage_class = string
+
+    gateway_refs = list(object({
+      namespace   = string
+      name        = string
+      sectionName = string
+    }))
+    gateway_hostnames = list(string)
+
+    # A 1Password Login item holding the broker's URL (tcp:// or mqtt://),
+    # username and password. The mesh stack's mqtt unit writes it.
+    mqtt = optional(object({
+      item = optional(string, "VerneMQ - core_scope")
+    }), {})
+  })
+}

@@ -1,0 +1,77 @@
+# CoreScope's config.json, minus the API key, the broker and the trusted proxy
+# CIDRs. Terraform renders those into the corescope-config Secret, and the
+# merge-config init container lays that over this file at startup.
+port: 3000
+
+map:
+  tiles:
+    providers:
+      carto:
+        enabled: true
+        key: cb1_2cqc_1_a1221d861884b76e40071515
+      osm:
+        enabled: true
+      stamen:
+        enabled: false
+
+defaultRegion: BUF
+
+mapDefaults:
+  center: [43.01, -78.77]
+  zoom: 10
+
+regions:
+  BUF: Buffalo
+  ROC: Rochester
+  YKF: Breslau
+  YLK: Barrie
+  YTR: Trenton
+  YYZ: Toronto
+
+hashRegions:
+  - "#east"
+  - "#na"
+  - "#northeast"
+  - "#onny"
+  - "#us"
+  - "#us-ny"
+  - "#us-ny-buf"
+  - "#us-ny-wny"
+  - "#wny"
+
+channelKeys:
+  Public: 8b3387e9c5cdea6ac9e5edbaa115cd72
+
+hashChannels:
+  - "#bbq"
+  - "#east"
+  - "#emergency"
+  - "#na"
+  - "#northeast"
+  - "#ny"
+  - "#onny"
+  - "#test"
+  - "#us"
+  - "#wardriving"
+  - "#weather"
+  - "#wny"
+  - "#xerobot"
+
+# The server holds packets in memory as well as SQLite; without a window and
+# cap it loads the whole history and grows until the node OOMs. maxMemoryMB
+# also sets the server's Go soft limit (1.5x), which has to stay under the
+# Deployment's memory limit.
+packetStore:
+  retentionHours: 168
+  maxMemoryMB: 2048
+
+# Transmissions older than this are deleted from SQLite by the ingestor. Unset
+# retention fields fall back to the app defaults.
+retention:
+  packetDays: 30
+
+# One-time full VACUUM to switch the DB to incremental auto-vacuum. The app
+# skips it once auto_vacuum=INCREMENTAL, which is stored in the DB header and
+# survives the Litestream restore, so it is safe to leave on.
+db:
+  vacuumOnStartup: true

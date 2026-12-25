@@ -46,8 +46,8 @@
         icon: mdi-radio-tower
         description: MeshCore map
         href: https://mesh.${gateway_domain}
-        namespace: mesh
-        app: core-scope
+        namespace: meshcore
+        app: corescope
     - MeshTender:
         icon: mdi-access-point-network
         description: MeshCore configuration

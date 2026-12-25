@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: corescope
+  labels:
+    app.kubernetes.io/name: corescope
+    app.kubernetes.io/instance: corescope
+    app.kubernetes.io/component: map
+    app.kubernetes.io/part-of: meshcore
+spec:
+  selector:
+    app.kubernetes.io/name: corescope
+    app.kubernetes.io/instance: corescope
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
