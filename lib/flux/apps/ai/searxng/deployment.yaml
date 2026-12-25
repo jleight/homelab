@@ -26,7 +26,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: searxng
-          image: docker.io/searxng/searxng:2026.12.23-65d37f292@sha256:0c0d36dd27909649f6d6320517f81d737e191b2d9cd2ce204f29bd1b29a1fa5c # {"$imagepolicy": "ai:searxng"}
+          image: docker.io/searxng/searxng:2026.12.25-06c57d66c@sha256:ebb29dbd750961f44a12c465d132daee7ede630b7bd0de535c4f6a76cac1d544 # {"$imagepolicy": "ai:searxng"}
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
