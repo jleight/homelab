@@ -23,6 +23,8 @@ spec:
         app.kubernetes.io/component: usenet
         app.kubernetes.io/part-of: servarr
       annotations:
+        # The incomplete volume is node-local, so evicting this only restarts it.
+        descheduler.alpha.kubernetes.io/prefer-no-eviction: "true"
         checksum/config: ${config_checksum}
     spec:
       enableServiceLinks: false

@@ -6,3 +6,4 @@ resources:
   - node-feature-discovery.yaml
   - intel-device-plugins.yaml
   - generic-device-plugin.yaml
+  - descheduler.yaml

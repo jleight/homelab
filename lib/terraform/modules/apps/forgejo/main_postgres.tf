@@ -44,6 +44,14 @@ resource "kubectl_manifest" "postgres" {
       # switchover, refusing new connections the whole time (e.g. node drains).
       smartShutdownTimeout = 15
 
+      # Lifts the instances out of BestEffort, which Talos' OOM handler kills first.
+      # No limit: a spike should borrow memory, not kill the database.
+      resources = {
+        requests = {
+          memory = "256Mi"
+        }
+      }
+
       storage = {
         storageClass = var.data_storage_class
         size         = "10Gi"

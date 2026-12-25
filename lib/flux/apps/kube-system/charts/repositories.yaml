@@ -22,3 +22,11 @@ metadata:
 spec:
   url: https://charts.gabe565.com
   interval: 1h
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: descheduler
+spec:
+  url: https://kubernetes-sigs.github.io/descheduler
+  interval: 1h

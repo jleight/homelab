@@ -23,6 +23,7 @@ module "database_cluster" {
 
   namespace          = module.namespace.name
   data_storage_class = var.database_storage_class
+  memory_request     = "768Mi"
 
   extension_images         = local.database_extension_images
   shared_preload_libraries = ["vchord"]

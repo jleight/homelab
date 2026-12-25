@@ -20,6 +20,12 @@ variable "storage" {
   default     = "10Gi"
 }
 
+variable "memory_request" {
+  description = "The amount of memory to reserve for each instance."
+  type        = string
+  default     = "256Mi"
+}
+
 variable "extension_images" {
   description = "Extension images mounted into every instance, keyed by the extension each provides. Databases that list the extension get it at this version."
   type = map(object({

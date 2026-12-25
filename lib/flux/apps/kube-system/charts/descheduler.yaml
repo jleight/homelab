@@ -1,0 +1,75 @@
+# Moves pods back onto a node after it's been drained.
+#
+# To run it by hand:
+#   kubectl -n kube-system create job --from=cronjob/descheduler descheduler-manual
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: descheduler
+spec:
+  releaseName: descheduler
+  interval: 30m
+  chart:
+    spec:
+      chart: descheduler
+      version: "^0"
+      interval: 1h
+      sourceRef:
+        kind: HelmRepository
+        name: descheduler
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    kind: CronJob
+
+    # Well clear of the Longhorn backups, which start at 08:00 UTC.
+    schedule: "0 10 * * *"
+
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: null
+        memory: 256Mi
+
+    deschedulerPolicy:
+      maxNoOfPodsToEvictTotal: 3
+
+      profiles:
+        - name: default
+          pluginConfig:
+            - name: DefaultEvictor
+              args:
+                nodeFit: true
+                # Honours the prefer-no-eviction annotation, for pods that can't move.
+                noEvictionPolicy: Mandatory
+                # longhorn-critical and up. Evicting those would drop volumes.
+                priorityThreshold:
+                  value: 1000000000
+                podProtections:
+                  # Most apps here only use an emptyDir for scratch.
+                  defaultDisabled:
+                    - PodsWithLocalStorage
+
+            # Compares requests, not usage. The pod counts matter because so many
+            # pods here don't request anything.
+            - name: LowNodeUtilization
+              args:
+                thresholds:
+                  cpu: 40
+                  memory: 40
+                  pods: 35
+                targetThresholds:
+                  cpu: 70
+                  memory: 70
+                  pods: 65
+
+          plugins:
+            balance:
+              enabled:
+                - LowNodeUtilization
