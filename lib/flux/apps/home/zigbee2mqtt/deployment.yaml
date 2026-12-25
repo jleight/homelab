@@ -32,7 +32,7 @@ spec:
         # (network_key, pan_id, devices) is preserved. Runs as root because the
         # data volume is root-owned and the yq image defaults to uid 1000.
         - name: merge-config
-          image: docker.io/mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b # {"$imagepolicy": "home:yq"}
+          image: docker.io/mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b # {"$imagepolicy": "flux-system:yq"}
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 0

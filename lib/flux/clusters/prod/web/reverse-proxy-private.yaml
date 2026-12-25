@@ -3,8 +3,6 @@ kind: Kustomization
 metadata:
   name: reverse-proxy-private
 spec:
-  dependsOn:
-    - name: image
   interval: 30m
   retryInterval: 2m
   timeout: 5m

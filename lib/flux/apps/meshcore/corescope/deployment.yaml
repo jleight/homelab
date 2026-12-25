@@ -37,7 +37,7 @@ spec:
         # with the Terraform-rendered Secret (API key, broker, trusted proxies)
         # merged over it.
         - name: merge-config
-          image: docker.io/mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b # {"$imagepolicy": "meshcore:yq"}
+          image: docker.io/mikefarah/yq:4.55.1@sha256:fa87b3ad7c976c0bed64906caf15d7038da29b47d70259a613aa7694de6dc71b # {"$imagepolicy": "flux-system:yq"}
           imagePullPolicy: IfNotPresent
           command:
             - sh
