@@ -102,7 +102,7 @@ inputs = {
       renovate   = "helm"
       repository = "https://charts.jetstack.io"
       chart      = "cert-manager"
-      version    = "v1.21.3"
+      version    = "v1.22.0"
     }
 
     cert_manager_test = {
