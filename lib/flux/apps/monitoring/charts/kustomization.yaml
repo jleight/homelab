@@ -4,6 +4,4 @@ namespace: monitoring
 resources:
   - repositories.yaml
   - metrics-server.yaml
-  - node-exporter.yaml
-  - kube-state-metrics.yaml
-  - victoria-metrics.yaml
+  - victoria-metrics-k8s-stack.yaml

@@ -3,3 +3,8 @@ variable "vault" {
   type        = string
   default     = "Terraform"
 }
+
+variable "matrix_internal_base_url" {
+  description = "The homeserver's in-cluster client-server API base URL, for Alertmanager to post to."
+  type        = string
+}

@@ -83,6 +83,42 @@ resource "helm_release" "longhorn" {
   ]
 }
 
+# The chart's own policy only lets Longhorn's pods reach the managers, which would
+# also block metrics. Policies are additive, so this just widens it.
+resource "kubernetes_network_policy_v1" "longhorn_metrics" {
+  count = local.longhorn_enabled ? 1 : 0
+
+  metadata {
+    namespace = try(one(kubernetes_namespace_v1.longhorn[0].metadata).name, null)
+    name      = "allow-metrics"
+  }
+
+  spec {
+    policy_types = ["Ingress"]
+
+    pod_selector {
+      match_labels = {
+        app = "longhorn-manager"
+      }
+    }
+
+    ingress {
+      from {
+        namespace_selector {
+          match_labels = {
+            "kubernetes.io/metadata.name" = "monitoring"
+          }
+        }
+      }
+
+      ports {
+        port     = "manager"
+        protocol = "TCP"
+      }
+    }
+  }
+}
+
 resource "kubernetes_storage_class_v1" "longhorn_appdata" {
   count = local.longhorn_enabled ? 1 : 0
 

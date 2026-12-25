@@ -10,6 +10,12 @@ dependencies {
   paths = ["../k8s/baseline"]
 }
 
+dependency "social" {
+  config_path = "../social"
+}
+
 inputs = {
   stack = "monitoring"
+
+  matrix_internal_base_url = dependency.social.outputs.matrix_internal_base_url
 }

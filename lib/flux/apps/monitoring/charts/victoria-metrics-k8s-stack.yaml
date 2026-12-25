@@ -1,0 +1,405 @@
+# Metrics for FreeLens, plus alerts to Matrix. The Kubernetes and node rules are
+# the upstream kube-prometheus ones, which the chart's sync job fetches on every
+# install and upgrade; extraRules only covers what nobody upstream ships.
+#
+# Every alert is visible in Alertmanager (port-forward svc/vmalertmanager-vm 9093),
+# but only the ones the route below picks out are posted to Matrix.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics-k8s-stack
+spec:
+  releaseName: vm
+  interval: 30m
+  chart:
+    spec:
+      chart: victoria-metrics-k8s-stack
+      version: "^0"
+      interval: 1h
+      sourceRef:
+        kind: HelmRepository
+        name: victoria-metrics
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: vm
+
+    grafana:
+      enabled: false
+    defaultDashboards:
+      enabled: false
+
+    # Talos binds these to localhost (etcd also wants client certificates), so
+    # scraping them would only produce permanent "down" alerts. The API server's
+    # histograms are most of the stack's series for rules we don't act on. Turning
+    # a component off turns off its rules too.
+    kubeEtcd:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeControllerManager:
+      enabled: false
+    kubeApiServer:
+      enabled: false
+
+    vmsingle:
+      spec:
+        retentionPeriod: 1d
+
+        # A live view, not a historical record, so there is nothing worth putting on
+        # Longhorn. Alerts shouldn't depend on the storage they watch, either.
+        storage: null
+
+        # FreeLens is configured to look for this name.
+        serviceSpec:
+          metadata:
+            name: vmsingle
+          spec:
+            type: ClusterIP
+
+    vmalert:
+      spec:
+        evaluationInterval: 1m
+
+    # FreeLens' "Helm" metrics provider matches node-level series on a `node` label
+    # and kubelet/cadvisor series on the node name in `instance`, neither of which
+    # the chart's scrapes set.
+    kubelet:
+      vmScrape:
+        spec:
+          relabelConfigs:
+            - sourceLabels: [__metrics_path__]
+              targetLabel: metrics_path
+            - targetLabel: job
+              replacement: kubelet
+            - sourceLabels: [__meta_kubernetes_node_name]
+              targetLabel: node
+            - sourceLabels: [__meta_kubernetes_node_name]
+              targetLabel: instance
+
+    prometheus-node-exporter:
+      vmScrape:
+        spec:
+          endpoints:
+            - port: metrics
+              metricRelabelConfigs:
+                - action: drop
+                  source_labels: [mountpoint]
+                  regex: "/var/lib/kubelet/pods.+"
+              relabelConfigs:
+                - sourceLabels: [__meta_kubernetes_pod_node_name]
+                  targetLabel: node
+                - sourceLabels: [__meta_kubernetes_pod_node_name]
+                  targetLabel: instance
+
+    defaultRules:
+      rules:
+        # Upstream waits 15m, which a slow image pull or a node reboot can outlast.
+        KubePodNotReady:
+          spec:
+            for: 30m
+        KubeDeploymentReplicasMismatch:
+          spec:
+            for: 30m
+        KubeStatefulSetReplicasMismatch:
+          spec:
+            for: 30m
+
+    alertmanager:
+      monzoTemplate:
+        enabled: false
+
+      spec:
+        # From Terraform: `url` (the room's send endpoint) and `token`.
+        secrets:
+          - alertmanager-matrix
+
+      config:
+        route:
+          receiver: "null"
+          group_by: [alertname]
+          group_wait: 1m
+          group_interval: 15m
+          repeat_interval: 24h
+
+          routes:
+            # Always fires, to prove the pipeline works. Nothing listens for it yet.
+            - matchers: [alertname="Watchdog"]
+              receiver: "null"
+
+            # Pending whenever the printer is off.
+            - matchers: [namespace="octoprint"]
+              receiver: "null"
+
+            # A broken app usually trips several of these, so group by namespace.
+            - matchers:
+                - alertname=~"KubePodCrashLooping|KubePodNotReady|KubeDeploymentReplicasMismatch|KubeStatefulSetReplicasMismatch|KubeDaemonSetRolloutStuck|KubeJobFailed"
+              receiver: matrix
+              group_by: [namespace]
+
+            - matchers:
+                - alertname=~"KubeNodeNotReady|KubeNodeUnreachable|KubePersistentVolumeFillingUp|KubePersistentVolumeInodesFillingUp|KubePersistentVolumeErrors|NodeFilesystemAlmostOutOfSpace|NodeFilesystemSpaceFillingUp"
+              receiver: matrix
+
+            # Everything in extraRules.
+            - matchers: [notify="matrix"]
+              receiver: matrix
+
+        inhibit_rules:
+          # A node going away explains all of these.
+          - source_matchers:
+              - alertname=~"KubeNodeNotReady|KubeNodeUnreachable"
+            target_matchers:
+              - alertname=~"LonghornVolumeDegraded|LonghornDiskNotReady|PostgresStandbyMissing|PostgresReplicationFailing|KubePodNotReady|KubeDeploymentReplicasMismatch|KubeStatefulSetReplicasMismatch|KubeDaemonSetRolloutStuck"
+
+          # A lost disk only explains the degraded volumes. It can stay dead for days, so
+          # it mustn't hide anything else.
+          - source_matchers:
+              - alertname=~"NVMeDriveDead|LonghornDiskNotReady"
+            target_matchers: [alertname="LonghornVolumeDegraded"]
+
+          # Same dead drive, reported twice.
+          - source_matchers: [alertname="NVMeDriveDead"]
+            target_matchers: [alertname="LonghornDiskNotReady"]
+            equal: [node]
+
+          - source_matchers: [severity="critical"]
+            target_matchers: [severity="warning"]
+            equal: [alertname, namespace, instance, persistentvolumeclaim]
+
+        receivers:
+          - name: "null"
+
+          # Alertmanager has no Matrix receiver, but Synapse accepts a plain POST. The
+          # whole group goes in one message, however many alerts are in it.
+          - name: matrix
+            webhook_configs:
+              - url_file: /etc/vm/secrets/alertmanager-matrix/url
+                http_config:
+                  authorization:
+                    credentials_file: /etc/vm/secrets/alertmanager-matrix/token
+                payload:
+                  msgtype: m.text
+                  body: '{{ template "matrix.text" . }}'
+                  format: org.matrix.custom.html
+                  formatted_body: '{{ template "matrix.html" . }}'
+
+      templateFiles:
+        matrix.tmpl: |
+          {{/* Alertmanager reads each rendered payload field as YAML, so anything with a
+               colon in it would turn into a map. toJson is what keeps it a string, which
+               means building the message up in a variable first. */}}
+
+          {{ define "matrix.text" -}}
+          {{ $name := or .GroupLabels.alertname .GroupLabels.namespace -}}
+          {{ $msg := printf "✅ Resolved: %s" $name -}}
+          {{ if .Alerts.Firing }}{{ $msg = printf "🔥 %d firing: %s" (len .Alerts.Firing) $name }}{{ end -}}
+          {{ range .Alerts.Firing -}}
+          {{ $msg = printf "%s\n- %s" $msg (or .Annotations.description .Annotations.summary .Labels.alertname) -}}
+          {{ end -}}
+          {{ $msg | toJson }}
+          {{- end }}
+
+          {{ define "matrix.html" -}}
+          {{ $name := or .GroupLabels.alertname .GroupLabels.namespace -}}
+          {{ $msg := printf "✅ Resolved: <strong>%s</strong>" $name -}}
+          {{ if .Alerts.Firing }}{{ $msg = printf "🔥 %d firing: <strong>%s</strong><ul>" (len .Alerts.Firing) $name }}{{ end -}}
+          {{ range .Alerts.Firing -}}
+          {{ $line := or .Annotations.description .Annotations.summary .Labels.alertname | reReplaceAll "&" "&amp;" | reReplaceAll "<" "&lt;" -}}
+          {{ $msg = printf "%s<li>%s</li>" $msg $line -}}
+          {{ end -}}
+          {{ if .Alerts.Firing }}{{ $msg = printf "%s</ul>" $msg }}{{ end -}}
+          {{ $msg | toJson }}
+          {{- end }}
+
+    extraRules:
+      longhorn:
+        groups:
+          - name: longhorn
+            rules:
+              # Longhorn's published examples still compare longhorn_volume_robustness to
+              # a number. It has been one 0/1 series per state for a while, so those never
+              # fire. The max drops the node label, which changes when a volume moves.
+              - alert: LonghornVolumeDegraded
+                expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness{state="degraded"}) == 1
+                for: 1h
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Longhorn volume is missing a replica.
+                  description: "{{ $labels.pvc_namespace }}/{{ $labels.pvc }} has been missing a replica for over an hour."
+
+              - alert: LonghornVolumeFaulted
+                expr: max by (volume, pvc, pvc_namespace) (longhorn_volume_robustness{state="faulted"}) == 1
+                for: 2m
+                labels:
+                  severity: critical
+                  notify: matrix
+                annotations:
+                  summary: A Longhorn volume has no healthy replicas.
+                  description: "{{ $labels.pvc_namespace }}/{{ $labels.pvc }} has no healthy replicas and is offline."
+
+              - alert: LonghornDiskNotReady
+                expr: max by (node, disk) (longhorn_disk_status{condition="ready"}) == 0
+                for: 10m
+                labels:
+                  severity: critical
+                  notify: matrix
+                annotations:
+                  summary: A Longhorn disk is not ready.
+                  description: "Longhorn can't use its disk on {{ $labels.node }}."
+
+              # 4 is Error.
+              - alert: LonghornBackupFailed
+                expr: max by (volume, recurring_job) (longhorn_backup_state) == 4
+                for: 5m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Longhorn backup failed.
+                  description: "The {{ $labels.recurring_job }} backup of {{ $labels.volume }} failed."
+
+              # The daily job runs at 08:00 UTC. Volumes that have never been backed up
+              # report 0, which leaves out the scratch volumes that opt out of backups.
+              - alert: LonghornBackupMissed
+                expr: time() - (max by (volume, pvc, pvc_namespace) (longhorn_volume_last_backup_at) > 0) > 26 * 3600
+                for: 10m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Longhorn volume has no recent backup.
+                  description: "{{ $labels.pvc_namespace }}/{{ $labels.pvc }} was last backed up {{ $value | humanizeDuration }} ago."
+
+      hardware:
+        groups:
+          - name: hardware
+            rules:
+              - alert: NVMeDriveDead
+                expr: node_nvme_info{state!="live"} == 1
+                for: 5m
+                labels:
+                  severity: critical
+                  notify: matrix
+                annotations:
+                  summary: An NVMe drive has stopped responding.
+                  description: "{{ $labels.node }}: {{ $labels.model }} ({{ $labels.device }}, serial {{ $labels.serial }}) is {{ $labels.state }}. It probably needs a physical power cycle."
+
+      postgres:
+        groups:
+          - name: postgres
+            rules:
+              # Every cluster runs a primary and one standby.
+              - alert: PostgresStandbyMissing
+                expr: max by (namespace, postgres_cluster) (cnpg_pg_replication_streaming_replicas) < 1
+                for: 30m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Postgres cluster has no standby.
+                  description: "{{ $labels.namespace }}/{{ $labels.postgres_cluster }} has no standby replicating from it."
+
+              # The rest are from CloudNativePG's published samples, with longer waits:
+              # https://github.com/cloudnative-pg/cloudnative-pg/blob/main/docs/src/samples/monitoring/prometheusrule.yaml
+              - alert: PostgresReplicationFailing
+                expr: cnpg_pg_replication_in_recovery > cnpg_pg_replication_is_wal_receiver_up
+                for: 30m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Postgres standby is failing to replicate.
+                  description: "{{ $labels.namespace }}/{{ $labels.pod }} is failing to replicate."
+
+              - alert: PostgresXidAge
+                expr: max by (namespace, pod) (cnpg_pg_database_xid_age) > 300000000
+                for: 1h
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A Postgres database is overdue for a vacuum.
+                  description: "{{ $labels.namespace }}/{{ $labels.pod }} is over 300 million transactions from its last freeze."
+
+      certificates:
+        groups:
+          - name: certificates
+            rules:
+              # cert-manager renews a 90 day certificate with 30 days left.
+              - alert: CertificateExpiringSoon
+                expr: min by (namespace, name) (certmanager_certificate_expiration_timestamp_seconds) - time() < 14 * 86400
+                for: 1h
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: A certificate isn't renewing.
+                  description: "{{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}."
+
+    extraObjects:
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMPodScrape
+        metadata:
+          name: longhorn
+        spec:
+          namespaceSelector:
+            matchNames: [longhorn-system]
+          selector:
+            matchLabels:
+              app: longhorn-manager
+          podMetricsEndpoints:
+            - port: manager
+              # The metrics carry their own node label, naming what they describe.
+              honorLabels: true
+              metricRelabelConfigs:
+                - action: keep
+                  sourceLabels: [__name__]
+                  regex: longhorn_(volume|disk|node|backup)_.+
+
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMPodScrape
+        metadata:
+          name: postgres
+        spec:
+          namespaceSelector:
+            any: true
+          selector:
+            matchLabels:
+              cnpg.io/podRole: instance
+          podMetricsEndpoints:
+            - port: metrics
+              relabelConfigs:
+                - sourceLabels: [__meta_kubernetes_pod_label_cnpg_io_cluster]
+                  targetLabel: postgres_cluster
+              metricRelabelConfigs:
+                - action: keep
+                  sourceLabels: [__name__]
+                  regex: cnpg_(collector|pg_replication|pg_database)_.+
+
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMPodScrape
+        metadata:
+          name: cert-manager
+        spec:
+          namespaceSelector:
+            matchNames: [cert-manager]
+          selector:
+            matchLabels:
+              app.kubernetes.io/component: controller
+          podMetricsEndpoints:
+            - port: http-metrics
+              # Keeps the certificate's namespace rather than cert-manager's own.
+              honorLabels: true
+              metricRelabelConfigs:
+                - action: keep
+                  sourceLabels: [__name__]
+                  regex: certmanager_certificate_.+
