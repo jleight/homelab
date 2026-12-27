@@ -11,8 +11,19 @@
 # Flux from the home-assistant-subst ConfigMap. The restored-from-HAOS
 # config pointed it at the retired ha01 box, which made the companion apps
 # stall on home Wi-Fi.
+#
+# prometheus is for the alerts in monitoring's victoria-metrics-k8s-stack.
+# requires_auth has to stay on: Home Assistant Cloud's remote access publishes
+# every path on this server, including /api/prometheus.
 homeassistant:
   internal_url: https://${domain}
 
 recorder:
   db_url: !env_var HASS_RECORDER_DB_URL
+
+prometheus:
+  requires_auth: true
+  filter:
+    include_entities:
+      - sensor.zigbee2mqtt_bridge_version
+      - switch.heater
