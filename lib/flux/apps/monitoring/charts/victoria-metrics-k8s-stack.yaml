@@ -169,6 +169,10 @@ spec:
             target_matchers: [alertname="LonghornDiskNotReady"]
             equal: [node]
 
+          # With no Zigbee devices at all, the plug is gone too.
+          - source_matchers: [alertname="ZigbeeMissingFromHomeAssistant"]
+            target_matchers: [alertname="HeaterPlugUnavailable"]
+
           - source_matchers: [severity="critical"]
             target_matchers: [severity="warning"]
             equal: [alertname, namespace, instance, persistentvolumeclaim]
@@ -345,7 +349,72 @@ spec:
                   summary: A certificate isn't renewing.
                   description: "{{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | humanizeDuration }}."
 
+      home-assistant:
+        groups:
+          - name: home-assistant
+            rules:
+              # The version sensor stands in for every Zigbee device: they all come from
+              # the same discovery messages. absent() covers Home Assistant's metrics
+              # going away, which would otherwise look like everything is fine.
+              - alert: ZigbeeMissingFromHomeAssistant
+                expr: |-
+                  max by (entity) (homeassistant_entity_available{entity="sensor.zigbee2mqtt_bridge_version"}) == 0
+                  or absent(homeassistant_entity_available{entity="sensor.zigbee2mqtt_bridge_version"})
+                for: 15m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: Home Assistant has lost its Zigbee devices.
+                  description: "Home Assistant can't see Zigbee2MQTT, or its metrics can't be scraped. Zigbee automations, including the heater's, may not be working. If Zigbee2MQTT and the broker are both up, restart Zigbee2MQTT."
+
+              - alert: HeaterPlugUnavailable
+                expr: |-
+                  max by (entity) (homeassistant_entity_available{entity="switch.heater"}) == 0
+                  or absent(homeassistant_entity_available{entity="switch.heater"})
+                for: 15m
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: Home Assistant can't control the bedroom heater.
+                  description: "Home Assistant has lost the bedroom heater's plug, so it won't turn on or off by itself."
+
+              # On at 20:30 and off when the bed is empty, which can be 14 hours.
+              - alert: HeaterLeftOn
+                expr: max by (entity) (homeassistant_switch_state{entity="switch.heater"}) == 1
+                for: 16h
+                labels:
+                  severity: warning
+                  notify: matrix
+                annotations:
+                  summary: The bedroom heater has been left on.
+                  description: "The bedroom heater's plug has been on for over 16 hours."
+
     extraObjects:
+      - apiVersion: operator.victoriametrics.com/v1beta1
+        kind: VMPodScrape
+        metadata:
+          name: home-assistant
+        spec:
+          namespaceSelector:
+            matchNames: [home]
+          selector:
+            matchLabels:
+              app.kubernetes.io/name: home-assistant
+          podMetricsEndpoints:
+            - port: http
+              path: /api/prometheus
+              # From Terraform.
+              authorization:
+                credentials:
+                  name: home-assistant-metrics
+                  key: token
+              metricRelabelConfigs:
+                - action: keep
+                  sourceLabels: [__name__]
+                  regex: homeassistant_(entity_available|switch_state)
+
       - apiVersion: operator.victoriametrics.com/v1beta1
         kind: VMPodScrape
         metadata:
