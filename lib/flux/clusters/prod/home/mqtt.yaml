@@ -13,3 +13,7 @@ spec:
     name: flux-system
     namespace: flux-system
   path: ./lib/flux/apps/home/mqtt
+  postBuild:
+    substituteFrom:
+      - kind: ConfigMap
+        name: mqtt-subst

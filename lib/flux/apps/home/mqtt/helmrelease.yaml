@@ -31,14 +31,18 @@ spec:
       mqtt:
         enabled: true
 
+    # Holds the retained messages, including Zigbee2MQTT's discovery configs.
+    # Zigbee2MQTT doesn't resend those when the broker comes back empty, so the
+    # next Home Assistant restart would lose every Zigbee device.
     persistentVolume:
-      enabled: false
+      enabled: true
+      size: 1Gi
+      storageClass: ${data_storage_class}
 
     # The chart's 90s initialDelaySeconds is sized for a multi-node cluster
-    # negotiating netsplit/queue handoff on boot. At one replica with no
-    # persistent volume this broker is serving in ~11s, so the default left it
-    # marked unready — and every client disconnected — for ~84s of doing
-    # nothing.
+    # negotiating netsplit/queue handoff on boot. At one replica this broker
+    # is serving in ~11s, so the default left it marked unready — and every
+    # client disconnected — for ~84s of doing nothing.
     #
     # initialDelaySeconds is a hard floor: kubelet will not probe before it
     # elapses no matter how fast the app is. This chart renders no
