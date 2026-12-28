@@ -125,7 +125,7 @@ inputs = {
   woodpecker_ci = {
     renovate = "docker"
     image    = "ghcr.io/woodpecker-ci/helm/woodpecker"
-    version  = "3.7.8"
+    version  = "4.0.0"
 
     # ^ hack for renovate to support oci://
     repository = "oci://ghcr.io/woodpecker-ci/helm"
