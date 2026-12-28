@@ -9,18 +9,25 @@ resource "helm_release" "this" {
 
   set = [
     for k, v in {
-      # Server: state lives in Postgres, so no server PV (and no sqlite on
-      # replicated storage).
-      "server.persistentVolume.enabled" = false
-
       "server.env.WOODPECKER_HOST"            = "https://${local.hostname}"
       "server.env.WOODPECKER_OPEN"            = "false"
       "server.env.WOODPECKER_ADMIN"           = var.forgejo_admin_username
       "server.env.WOODPECKER_DATABASE_DRIVER" = "postgres"
       "server.env.WOODPECKER_FORGEJO"         = "true"
       "server.env.WOODPECKER_FORGEJO_URL"     = var.forgejo_url
+      "server.extraSecretNamesForEnvFrom[0]"  = local.forge_secret_name
 
-      "server.extraSecretNamesForEnvFrom[0]" = local.forge_secret_name
+      # Chart v4 no longer enables the server probes by default.
+      "server.livenessProbe.httpGet.path"    = "/healthz"
+      "server.livenessProbe.httpGet.port"    = "http"
+      "server.livenessProbe.timeoutSeconds"  = 10
+      "server.readinessProbe.httpGet.path"   = "/healthz"
+      "server.readinessProbe.httpGet.port"   = "http"
+      "server.readinessProbe.timeoutSeconds" = 10
+
+      # Server: state lives in Postgres, so no server PV (and no sqlite on
+      # replicated storage).
+      "server.persistentVolume.enabled" = false
 
       # Agent: Kubernetes backend, each step runs as its own pod. The throwaway
       # per-pipeline workspace uses non-replicated storage (RWX off) so it does
