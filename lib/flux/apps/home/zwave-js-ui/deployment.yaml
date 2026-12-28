@@ -48,7 +48,7 @@ spec:
               readOnly: true
       containers:
         - name: zwave-js-ui
-          image: ghcr.io/zwave-js/zwave-js-ui:11.28.1@sha256:3cb6d586b87213e376a91705ad0ad1bbf22e30189e2e26c63e3aadfce79b2f5e # {"$imagepolicy": "home:zwave-js-ui"}
+          image: ghcr.io/zwave-js/zwave-js-ui:11.29.0@sha256:d542105530f3a49e3ae293a85915fcd9f04852e2a15af73c5a2d95c84a25deda # {"$imagepolicy": "home:zwave-js-ui"}
           imagePullPolicy: IfNotPresent
           env:
             # The gateway appends X-Forwarded-For, but Express defaults to
