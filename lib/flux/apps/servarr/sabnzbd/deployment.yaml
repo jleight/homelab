@@ -34,7 +34,7 @@ spec:
         # sabnzbd.ini is rendered whole by Terraform and copied over the
         # volume's copy on every start.
         - name: sabnzbd-config
-          image: ghcr.io/linuxserver/sabnzbd:5.2.1@sha256:4d4ed164011a0f0ba287604e01cd0fb17115060b0c29824c025bcdac0292a11c # {"$imagepolicy": "servarr:sabnzbd"}
+          image: ghcr.io/linuxserver/sabnzbd:5.2.1@sha256:dfadf85afbfbc13e93454e6f281cfdfc0ede61f91430274c095d35905862466b # {"$imagepolicy": "servarr:sabnzbd"}
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -49,7 +49,7 @@ spec:
               mountPath: /config
       containers:
         - name: sabnzbd
-          image: ghcr.io/linuxserver/sabnzbd:5.2.1@sha256:4d4ed164011a0f0ba287604e01cd0fb17115060b0c29824c025bcdac0292a11c # {"$imagepolicy": "servarr:sabnzbd"}
+          image: ghcr.io/linuxserver/sabnzbd:5.2.1@sha256:dfadf85afbfbc13e93454e6f281cfdfc0ede61f91430274c095d35905862466b # {"$imagepolicy": "servarr:sabnzbd"}
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
