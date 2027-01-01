@@ -31,6 +31,9 @@ server {
         proxy_ssl_server_name on;
         proxy_ssl_verify on;
         proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        # GitHub's Let's Encrypt chain has two intermediates; the default
+        # depth of 1 only allows one.
+        proxy_ssl_verify_depth 3;
 
         proxy_set_header Host api.github.com;
         proxy_set_header Authorization "Bearer ${GITHUB_PROXY_TOKEN}";
